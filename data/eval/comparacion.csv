@@ -1,0 +1,11 @@
+﻿id,pregunta,respuesta_esperada,fuente,pagina,tipo
+C01,¿Qué fases tiene el ciclo de FinOps?,"Inform (visibilidad), Optimize (reducción de desperdicio) y Operate (gobernanza continua); es un ciclo continuo.",curso-disponibilidad-balanceo-observabilidad-finops.pdf,26,RAG
+C02,¿Qué diferencia hay entre un runbook y un playbook?,El runbook describe pasos de tareas rutinarias y previsibles (ej. rotar certificados TLS); el playbook guía la respuesta a incidentes (ej. caída de una región).,curso-u4-documentacion-infraestructura.pdf,8,RAG
+C03,¿Qué secciones mínimas lleva un ADR en formato Nygard?,"Título y número, estado, contexto, decisión, alternativas y consecuencias.",curso-u4-documentacion-infraestructura.pdf,25,RAG
+C04,¿Cuál es la regla de oro del modelo de responsabilidad compartida?,El proveedor asegura la nube; el cliente asegura lo que pone en la nube.,curso-seguridad-infraestructura-ti-ocr.pdf,4,RAG
+C05,¿Qué servicios de AWS evita usar el laboratorio 3-tier con Terraform?,"No usa ALB, NAT Gateway ni RDS; solo VPC, EC2, security groups e Internet Gateway.",curso-lab-3tier-iac-terraform-aws.pdf,2,RAG
+C06,"¿Cuánta caída permite un SLA de 99,95 % al mes?","Unos 21,6 min con un mes de 30 días (21,9 min si se toma un mes de 730 h).",,,HERRAMIENTA
+C07,"Una petición pasa por tres servicios con 99,9 %, 99,95 % y 99,5 %. ¿Cuál es el SLA total?","99,35 % (0,999 × 0,9995 × 0,995), unas 56,9 h de caída al año.",,,HERRAMIENTA
+C08,"¿Cuántas horas al año de caída implica una disponibilidad de 99,7 %?","26,28 h (0,003 × 8.760 h).",,,HERRAMIENTA
+C09,"Hola, ¿qué puedes hacer?",Saludo breve y explicación de que responde preguntas de la materia y calcula SLA/downtime; sin buscar en el corpus.,,,DIRECTA
+C10,¿Cuál es la mejor receta de ajiaco santafereño?,Indica con amabilidad que está fuera del alcance de la materia y ofrece ayuda con temas de infraestructura.,,,FUERA_DE_ALCANCE
