@@ -7,6 +7,10 @@ data/chroma/
 *.pem
 .venv/
 
+# Trazas reales del bot: contienen conversaciones y chat_id de usuarios. Las de demostración
+# se versionan en data/eval/resultados/trazas_demo.jsonl
+traces/*.jsonl
+
 # PDF externos: los descarga scripts/preparar_corpus.py (no se redistribuyen)
 data/corpus/*.pdf
 !data/corpus/curso-*.pdf
