@@ -10,6 +10,10 @@ LLM_BASE_URL = os.getenv("LLM_BASE_URL") or None
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "")  # copia el ID exacto desde Google AI Studio
 EMBED_MODEL = os.getenv("EMBED_MODEL", "gemini-embedding-001")
+# Proveedor de embeddings: por defecto el mismo del chat. Para embeddings locales sin
+# límite diario usa Ollama: EMBED_BASE_URL=http://localhost:11434/v1/ y EMBED_MODEL=bge-m3
+EMBED_BASE_URL = os.getenv("EMBED_BASE_URL") or LLM_BASE_URL
+EMBED_API_KEY = os.getenv("EMBED_API_KEY") or LLM_API_KEY or "ollama"
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "")
 

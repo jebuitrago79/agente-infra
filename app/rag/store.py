@@ -13,9 +13,10 @@ _cliente_llm = None
 
 
 def llm():
+    """Cliente de embeddings (puede ser otro proveedor que el del chat, p. ej. Ollama local)."""
     global _cliente_llm
     if _cliente_llm is None:
-        _cliente_llm = OpenAI(api_key=config.LLM_API_KEY, base_url=config.LLM_BASE_URL)
+        _cliente_llm = OpenAI(api_key=config.EMBED_API_KEY, base_url=config.EMBED_BASE_URL)
     return _cliente_llm
 
 

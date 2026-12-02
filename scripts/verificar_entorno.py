@@ -50,7 +50,7 @@ try:
     v = embeber(["prueba"])[0]
     ok(f"{config.EMBED_MODEL} devuelve vectores de {len(v)} dimensiones")
 except Exception as e:  # noqa: BLE001
-    falla(f"Los embeddings fallaron: {str(e)[:150]}", "Revisa EMBED_MODEL=gemini-embedding-001 y la API key.")
+    falla(f"Los embeddings fallaron: {str(e)[:150]}", "Revisa EMBED_MODEL y EMBED_BASE_URL (si usas Ollama: que esté abierto y ollama pull bge-m3).")
 
 print("4. Corpus")
 pdfs = sorted((RAIZ / "data/corpus").glob("*.pdf"))
