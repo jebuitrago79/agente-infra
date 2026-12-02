@@ -82,10 +82,13 @@ Tipos:
 
 
 def por_llm(pregunta):
-    texto, _ = chat([
-        {"role": "system", "content": PROMPT_CLASIFICADOR},
-        {"role": "user", "content": pregunta},
-    ], temperatura=0)
+    try:
+        texto, _ = chat([
+            {"role": "system", "content": PROMPT_CLASIFICADOR},
+            {"role": "user", "content": pregunta},
+        ], temperatura=0)
+    except Exception as e:  # red caída, cuota agotada, error del proveedor
+        return Decision("RAG", "respaldo", f"el clasificador no respondió: {type(e).__name__}")
     datos = extraer_json(texto)
     if not datos or datos.get("tipo") not in TIPOS:
         return Decision("RAG", "respaldo", f"respuesta del clasificador no válida: {texto[:80]!r}")
