@@ -24,7 +24,8 @@ LIMITE_TELEGRAM = 4096
 BIENVENIDA = ("Hola, soy InfraBot, el asistente de Infraestructura de TI.\n"
               "• Pregúntame conceptos de la materia: respondo con el documento y la página de la fuente.\n"
               "• Pídeme cálculos: caída permitida por un SLA, SLA compuesto o subredes IPv4.\n"
-              "Ejemplo: ¿Qué es la elasticidad?  ·  Analiza 10.0.0.0/22")
+              # <code>: Telegram convierte "10.0.0.0/22" en un enlace web si va como texto normal
+              "Ejemplo: <code>¿Qué es la elasticidad?</code>  ·  <code>Analiza 10.0.0.0/22</code>")
 
 
 async def mantener_escribiendo(chat, parar: asyncio.Event):
@@ -38,7 +39,7 @@ async def mantener_escribiendo(chat, parar: asyncio.Event):
 
 
 async def inicio(update: Update, _: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(BIENVENIDA)
+    await update.message.reply_text(BIENVENIDA, parse_mode="HTML")
 
 
 async def mensaje(update: Update, _: ContextTypes.DEFAULT_TYPE):
