@@ -17,7 +17,10 @@ INSTRUCCION = {
     "RAG": """Responde la pregunta usando ÚNICAMENTE la información de los fragmentos.
 Cita cada afirmación con el número del fragmento entre corchetes, por ejemplo [2].
 No escribas la lista de fuentes al final: el sistema la agrega.
-Si los fragmentos no contienen la respuesta, dilo con honestidad y no inventes.""",
+Si los fragmentos no contienen la respuesta, dilo con honestidad y no inventes:
+- Empieza con una frase para el usuario, por ejemplo "No encontré una definición de eso en el material del curso ni en las fuentes consultadas." No menciones la palabra "fragmentos".
+- Si alguno trae información relacionada que sí le sirva, ofrécela en una o dos viñetas citándola [n].
+- Nunca completes con conocimiento propio lo que no esté en los fragmentos.""",
     "HERRAMIENTA": """Explica el resultado que devolvió la herramienta de cálculo.
 No recalcules ni cambies los números. Si la herramienta devolvió un error,
 explica el problema de la entrada y cómo corregirla.""",

@@ -67,7 +67,7 @@ def agregar_fuentes(texto, fragmentos):
     validos = [n for n in citados if 1 <= n <= len(fragmentos)]
     invalidos = [n for n in citados if n not in validos]
     usados = [fragmentos[n - 1] for n in validos] or fragmentos
-    titulo = "Fuentes:" if validos else "Fragmentos consultados (sin cita explícita):"
+    titulo = "Fuentes:" if validos else "Material revisado (sin cita explícita):"
     vistos, lineas = set(), []
     for f in usados:
         clave = (f["doc"], f["pagina"])
