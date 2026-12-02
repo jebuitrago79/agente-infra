@@ -33,7 +33,8 @@ def _numeros(t):
 
 def cuerpo(respuesta):
     """La respuesta sin la lista de fuentes que agrega el código."""
-    return re.split(r"\n\n(?:Fuentes:|Fragmentos consultados)", respuesta or "")[0]
+    # "Material revisado" es el título actual cuando no hay citas; "Fragmentos consultados" el anterior
+    return re.split(r"\n\n(?:Fuentes:|Material revisado|Fragmentos consultados)", respuesta or "")[0]
 
 
 # ---------- criterios ----------

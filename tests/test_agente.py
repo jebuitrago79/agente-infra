@@ -33,6 +33,21 @@ def test_llm_invalido_usa_respaldo(monkeypatch):
     assert d.tipo == "RAG" and d.fuente == "respaldo"
 
 
+def test_llm_caido_usa_respaldo(monkeypatch):
+    def falla(*a, **k):
+        raise ConnectionError("sin red")
+    monkeypatch.setattr(clasificador, "chat", falla)
+    d = clasificador.clasificar("¿Qué es la elasticidad?")
+    assert d.tipo == "RAG" and d.fuente == "respaldo"
+
+
+def test_cuerpo_quita_material_revisado():
+    from app.evaluacion import cuerpo, puntaje_estructura
+    r = "No encontré eso en el material.\n\nMaterial revisado (sin cita explícita):\n• a.pdf, pág. 1"
+    assert cuerpo(r) == "No encontré eso en el material."
+    assert puntaje_estructura(r, "RAG") == 0  # las viñetas de la lista de fuentes no cuentan
+
+
 def test_llm_valido(monkeypatch):
     monkeypatch.setattr(clasificador, "chat",
                         lambda *a, **k: ('```json\n{"tipo": "FUERA_DE_ALCANCE", "motivo": "deportes"}\n```', {}))
