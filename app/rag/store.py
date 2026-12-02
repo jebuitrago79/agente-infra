@@ -9,22 +9,22 @@ from openai import OpenAI, RateLimitError
 
 from app import config
 
-_cliente_llm = None
+_cliente_emb = None
 
 
-def llm():
+def cliente_embeddings():
     """Cliente de embeddings (puede ser otro proveedor que el del chat, p. ej. Ollama local)."""
-    global _cliente_llm
-    if _cliente_llm is None:
-        _cliente_llm = OpenAI(api_key=config.EMBED_API_KEY, base_url=config.EMBED_BASE_URL)
-    return _cliente_llm
+    global _cliente_emb
+    if _cliente_emb is None:
+        _cliente_emb = OpenAI(api_key=config.EMBED_API_KEY, base_url=config.EMBED_BASE_URL)
+    return _cliente_emb
 
 
 def embeber(textos, intentos=10):
     """Embeddings con reintentos: la capa gratuita de Gemini limita peticiones por minuto."""
     for i in range(intentos):
         try:
-            r = llm().embeddings.create(model=config.EMBED_MODEL, input=textos)
+            r = cliente_embeddings().embeddings.create(model=config.EMBED_MODEL, input=textos)
             return [d.embedding for d in r.data]
         except RateLimitError:
             espera = min(2 ** i * 5, 60)  # 5, 10, 20, 40, 60, 60... s (el límite se renueva cada minuto)

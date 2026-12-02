@@ -3,10 +3,19 @@ import json
 import re
 import time
 
-from openai import RateLimitError
+from openai import OpenAI, RateLimitError
 
 from app import config
-from app.rag.store import llm
+
+_cliente_chat = None
+
+
+def llm():
+    """Cliente del modelo de chat (Gemini). Los embeddings usan su propio cliente en store.py."""
+    global _cliente_chat
+    if _cliente_chat is None:
+        _cliente_chat = OpenAI(api_key=config.LLM_API_KEY, base_url=config.LLM_BASE_URL)
+    return _cliente_chat
 
 
 def chat(mensajes, temperatura=0.2, intentos=4):
