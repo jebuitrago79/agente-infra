@@ -27,3 +27,21 @@ Todos se calculan automáticamente con reglas fijas (`app/evaluacion.py`), sin j
 
 ## Datos adicionales que se reportan (no puntúan)
 Tokens de entrada promedio y latencia promedio de cada versión. Sirven para explicar el costo del few-shot dinámico: cada petición envía más contexto.
+
+## Adenda 1 · Comparación de criterios de selección (declarada el 2026-12-01, antes de medirla)
+
+El enunciado permite implementar también la selección por similitud vectorial y comparar ambos criterios. Se agrega una tercera versión a la misma comparación:
+
+| Versión | Selección de ejemplos |
+|---|---|
+| `con_banco` (por defecto) | **Por tipo**: filtra el banco por el tipo decidido por el clasificador y elige por palabras clave (`fewshot.por_tipo`) |
+| `con_banco_similitud` | **Por similitud**: los 3 ejemplos del banco con mayor similitud coseno entre embeddings (bge-m3) de la pregunta y de las preguntas del banco, sin filtrar por tipo (`fewshot.por_similitud`) |
+| `sin_banco` | Sin ejemplos |
+
+- Las **condiciones** no cambian: las tres versiones reciben la misma pregunta, el mismo prompt de sistema, la misma decisión y los mismos fragmentos. Solo cambia el bloque de ejemplos.
+- El **criterio** no cambia: los mismos cuatro criterios de 0 a 2 puntos de arriba, calculados por `app/evaluacion.py`.
+- **Qué se espera observar** (hipótesis, no resultado): la selección por similitud puede traer ejemplos de otro tipo (por ejemplo, un ejemplo de herramienta para una pregunta RAG), porque no filtra por tipo. Por eso la selección por tipo sigue siendo el criterio activo por defecto, como exige el enunciado.
+
+## Registro de cambios en la implementación (el criterio no cambió)
+
+- **2026-12-01.** `app/evaluacion.py::cuerpo()` no separaba la lista de fuentes cuando su título era "Material revisado" (cambio de texto del agente hecho el mismo día). Sus viñetas podían sumar en "Estructura". Se corrigió el código que aplica el criterio, no el criterio, y se volvió a medir todo con el agente final.
