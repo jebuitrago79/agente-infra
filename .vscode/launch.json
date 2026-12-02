@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "1. Verificar entorno", "type": "debugpy", "request": "launch", "program": "scripts/verificar_entorno.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "2. Ingesta del corpus", "type": "debugpy", "request": "launch", "module": "app.rag.ingest", "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "3. Preguntar al agente", "type": "debugpy", "request": "launch", "module": "app.agent.agente", "args": ["${input:pregunta}"], "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "4. Bot de Telegram", "type": "debugpy", "request": "launch", "module": "app.bot", "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "5. Evaluar recall@k", "type": "debugpy", "request": "launch", "program": "scripts/evaluar_recall.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "6. Comparar con/sin banco", "type": "debugpy", "request": "launch", "program": "scripts/comparar.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "7. Conversaciones demo (trazas)", "type": "debugpy", "request": "launch", "program": "scripts/conversaciones_demo.py", "cwd": "${workspaceFolder}", "console": "integratedTerminal" }
+  ],
+  "inputs": [
+    { "id": "pregunta", "type": "promptString", "description": "Pregunta para el agente", "default": "¿Qué es la elasticidad?" }
+  ]
+}
