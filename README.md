@@ -4,10 +4,9 @@ Agente especializado en la materia Infraestructura de TI / Sistemas Distribuidos
 
 | Documento | Contenido |
 |---|---|
-| [`docs/PASOS.md`](docs/PASOS.md) | Guía paso a paso para correr, evaluar y desplegar; mapa de entregables |
 | [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) | Diagrama de arquitectura, flujo de decisión y justificación técnica |
 | [`docs/DESPLIEGUE_AWS.md`](docs/DESPLIEGUE_AWS.md) | Despliegue en EC2 y evidencias |
-| [`docs/SUSTENTACION.md`](docs/SUSTENTACION.md) | Preguntas probables y respuestas |
+| [`docs/APROVISIONAMIENTO.md`](docs/APROVISIONAMIENTO.md) | Embeddings locales con Ollama (bge-m3): por qué y cómo se aprovisionan |
 | [`data/corpus/FUENTES.md`](data/corpus/FUENTES.md) | Corpus y lista de fuentes |
 | [`data/eval/README.md`](data/eval/README.md) | Conjuntos de evaluación y regla de recall@k |
 | [`data/eval/CRITERIO.md`](data/eval/CRITERIO.md) | Criterio de comparación declarado antes de medir |

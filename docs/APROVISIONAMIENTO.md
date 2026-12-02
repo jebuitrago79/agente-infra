@@ -62,7 +62,7 @@ Hay además dos efectos secundarios:
 | Base de Chroma | — | **Se reindexó desde cero**: los vectores de 3072 y 1024 dimensiones no se pueden mezclar |
 | Proveedores del sistema | 1 (Gemini) | 2: Gemini para el chat y Ollama para los embeddings |
 
-**Consecuencia para la documentación:** `ARQUITECTURA.md` y `SUSTENTACION.md` justificaban "un solo proveedor para todo". Ahora hay dos. Siguen sin justificar LiteLLM: el cliente `openai` habla con ambos porque los dos exponen la misma API.
+**Consecuencia para la documentación:** `ARQUITECTURA.md` justificaba "un solo proveedor para todo". Ahora hay dos. Siguen sin justificar LiteLLM: el cliente `openai` habla con ambos porque los dos exponen la misma API.
 
 ## 5. Aprovisionamiento en el PC de desarrollo (Windows)
 

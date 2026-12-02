@@ -13,3 +13,6 @@ data/corpus/*.pdf
 
 # Copia de los fragmentos que genera la ingesta (se regenera con python -m app.rag.ingest)
 data/fragmentos.jsonl
+
+# Preparación personal (sustentación, guía propia): NUNCA se sube
+privado/
