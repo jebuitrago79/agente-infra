@@ -6,3 +6,7 @@ data/chroma/
 *.zip
 *.pem
 .venv/
+
+# PDF externos: los descarga scripts/preparar_corpus.py (no se redistribuyen)
+data/corpus/*.pdf
+!data/corpus/curso-*.pdf
