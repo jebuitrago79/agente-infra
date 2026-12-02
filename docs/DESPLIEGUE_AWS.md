@@ -64,7 +64,7 @@ git push -u origin main
 | Instance type | **t3.medium** (2 vCPU, 4 GB). Ollama con bge-m3 necesita ~1,5 GB y el agente ~1 GB, así que la t3.small (2 GB) se queda corta. En cuentas con **plan gratuito** (que no permiten t3.medium) usa **c7i-flex.large** (2 vCPU, 4 GB) o **m7i-flex.large** (2 vCPU, 8 GB), ambos *Free tier eligible* |
 | Key pair | **Create new key pair** → nombre `infrabot`, tipo RSA, formato `.pem`. Se descarga solo: **guárdalo fuera del proyecto** (por ejemplo en `C:\Users\Usuario\.ssh\`) y no lo subas nunca |
 | Network settings | VPC por defecto · Auto-assign public IP: **Enable** |
-| Security group | Create security group `sg-infrabot` · solo **SSH, puerto 22, Source: My IP** · nada más |
+| Security group | Create security group `infrabot-sg` · solo **SSH, puerto 22, Source: My IP** · nada más |
 | Storage | **30 GiB gp3**. La imagen de Ollama y el modelo ocupan ~5 GB |
 
 Pulsa **Launch instance**. Cuando esté en **Running**, copia la **Public IPv4 address**.
@@ -102,7 +102,18 @@ docker --version && docker compose version
 git clone https://github.com/<tu-usuario>/agente-infra.git
 cd agente-infra
 ```
-Como el repositorio es privado, Git pide usuario y contraseña. La contraseña **no** es la de GitHub: es un token. Créalo en github.com → **Settings → Developer settings → Personal access tokens → Fine-grained tokens**, con acceso de solo lectura (*Contents: Read*) a este repositorio.
+**Recomendado: deploy key de solo lectura** (sin tokens, y `git pull` funciona siempre):
+```bash
+ssh-keygen -t ed25519 -N '' -C infrabot-ec2-deploy -f ~/.ssh/github_deploy
+printf 'Host github.com
+  IdentityFile ~/.ssh/github_deploy
+  IdentitiesOnly yes
+' > ~/.ssh/config
+cat ~/.ssh/github_deploy.pub     # cópiala en GitHub: repo → Settings → Deploy keys → Add (sin "Allow write access")
+git clone git@github.com:<tu-usuario>/agente-infra.git
+```
+
+**Alternativa con token:** como el repositorio es privado, Git pide usuario y contraseña. La contraseña **no** es la de GitHub: es un token. Créalo en github.com → **Settings → Developer settings → Personal access tokens → Fine-grained tokens**, con acceso de solo lectura (*Contents: Read*) a este repositorio.
 
 ## Paso 7. Crea el .env (dentro de la EC2)
 
@@ -165,7 +176,7 @@ Toma capturas de:
    docker ps
    docker compose logs --tail 20 agente
    ```
-3. El grupo de seguridad `sg-infrabot`, con solo el puerto 22 abierto.
+3. El grupo de seguridad `infrabot-sg`, con solo el puerto 22 abierto.
 4. Una conversación en Telegram mientras el bot corre en la EC2.
 
 Opcional: medir la latencia **desde el VPS**:
@@ -180,7 +191,7 @@ docker compose exec agente python scripts/comparar.py
 | Síntoma | Causa probable | Solución |
 |---|---|---|
 | `Permissions for 'infrabot.pem' are too open` | El `.pem` tiene permisos heredados de Windows | Repite los dos `icacls` del paso 4 |
-| `Connection timed out` al hacer SSH | Tu IP cambió y el grupo de seguridad ya no la permite | EC2 → Security groups → `sg-infrabot` → Edit inbound rules → Source: **My IP** |
+| `Connection timed out` al hacer SSH | Tu IP cambió y el grupo de seguridad ya no la permite | EC2 → Security groups → `infrabot-sg` → Edit inbound rules → Source: **My IP** |
 | `permission denied ... docker.sock` | No saliste y volviste a entrar después de `usermod` | `exit` y vuelve a entrar por SSH |
 | Verificador punto 3: `Connection refused` | Ollama no está corriendo | `docker compose up -d ollama` |
 | Verificador punto 3: `model "bge-m3" not found` | Falta descargar el modelo | Repite el paso 9 |
