@@ -1,6 +1,7 @@
-# Versiones probadas juntas (Python 3.11 a 3.13)
+# Versiones probadas juntas (Python 3.11 y 3.12; en Windows usa 3.12)
+# chromadb 1.x trae binarios para Windows; la 0.5.x exigía compilar chroma-hnswlib
 openai==3.61.0
-chromadb==0.5.23
+chromadb==1.5.9
 pypdf==7.2.0
 python-dotenv==1.2.4
 python-telegram-bot==22.8
