@@ -7,6 +7,7 @@ luego permite citar la fuente en cada respuesta.
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
 from pypdf import PdfReader
@@ -82,17 +83,24 @@ def main():
     Path("data/fragmentos.jsonl").write_text(
         "\n".join(json.dumps(f, ensure_ascii=False) for f in fragmentos), encoding="utf-8"
     )
-    col = coleccion(reiniciar=True)
+    # --continuar: retoma una ingesta interrumpida sin borrar lo ya cargado
+    continuar = "--continuar" in sys.argv
+    col = coleccion(reiniciar=not continuar)
+    ya = set(col.get(include=[])["ids"]) if continuar else set()
+    if ya:
+        print(f"  Retomando: {len(ya)} fragmentos ya estaban en Chroma")
     lote = 32  # lotes pequeños para no chocar con el límite de la capa gratuita
     for i in range(0, len(fragmentos), lote):
-        parte = fragmentos[i:i + lote]
+        parte = [f for f in fragmentos[i:i + lote] if f["id"] not in ya]
+        if not parte:
+            continue
         col.add(
             ids=[f["id"] for f in parte],
             documents=[f["texto"] for f in parte],
             metadatas=[f["meta"] for f in parte],
             embeddings=embeber([f["texto"] for f in parte]),
         )
-        print(f"  {i + len(parte)}/{len(fragmentos)} fragmentos cargados")
+        print(f"  {min(i + lote, len(fragmentos))}/{len(fragmentos)} fragmentos cargados")
     # Resumen por documento: sirve para ver si algún documento domina el índice
     from collections import Counter
     por_doc = Counter(f["meta"]["doc"] for f in fragmentos)

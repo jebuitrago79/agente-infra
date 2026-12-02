@@ -19,14 +19,14 @@ def llm():
     return _cliente_llm
 
 
-def embeber(textos, intentos=5):
+def embeber(textos, intentos=10):
     """Embeddings con reintentos: la capa gratuita de Gemini limita peticiones por minuto."""
     for i in range(intentos):
         try:
             r = llm().embeddings.create(model=config.EMBED_MODEL, input=textos)
             return [d.embedding for d in r.data]
         except RateLimitError:
-            espera = 2 ** i * 5  # 5, 10, 20, 40 s...
+            espera = min(2 ** i * 5, 60)  # 5, 10, 20, 40, 60, 60... s (el límite se renueva cada minuto)
             print(f"  Límite de peticiones alcanzado, reintento en {espera} s")
             time.sleep(espera)
     raise RuntimeError("Se agotaron los reintentos de embeddings.")
