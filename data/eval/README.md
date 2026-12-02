@@ -12,12 +12,12 @@ Columnas: `id, pregunta, respuesta_esperada, fuente, pagina, tipo`.
 `pagina` es la **página física del PDF, contada desde 1** (la portada es la 1).
 No es el número impreso en la diapositiva o en el documento. Por ejemplo:
 
-- En `nist-sp800-145-cloud.pdf`, la página impresa "2" es la página física 5.
+- En `nist-sp800-145-cloud.pdf`, la página impresa "2" es la página física 6.
 - En `curso-u4-documentacion-infraestructura.pdf`, la diapositiva que dice "21 / 28" es la página física 25.
 
 La ingesta (`app/rag/ingest.py`) recorre las páginas con `pypdf` y guarda `meta["pagina"]` ya contada desde 1, así que se compara directamente `meta["pagina"] == pagina`. (Ojo: `PyPDFLoader` de LangChain cuenta desde 0; no se usa en este repo.)
 
-`python scripts/verificar_eval.py` comprueba que la frase clave de cada fila RAG esté en la página declarada. Si no está, dice en qué página aparece. Hay que correrlo después de descargar el corpus: E20 se basa en un PDF externo y su página (5) se tomó de una lectura web del documento, así que falta confirmarla con el archivo local.
+`python scripts/verificar_eval.py` comprueba que la frase clave de cada fila RAG esté en la página declarada. Si no está, dice en qué página aparece. Hay que correrlo después de descargar el corpus. Así se detectó que E20 (PDF externo de NIST) estaba anotada en la página 5 cuando la frase clave está en la 6; se corrigió antes de medir.
 
 ## Cómo se cuenta un acierto en recall@k
 
