@@ -1,0 +1,7 @@
+# Versiones probadas juntas (Python 3.11 a 3.13)
+openai==3.61.0
+chromadb==0.5.23
+pypdf==7.2.0
+python-dotenv==1.2.4
+python-telegram-bot==22.8
+pytest==9.2.0
