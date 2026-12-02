@@ -1,6 +1,6 @@
 # Trazas de conversaciones de demostración
 
-Generadas con `scripts/conversaciones_demo.py`. Las trazas completas están en `traces/`.
+Generadas con `scripts/conversaciones_demo.py`. Las 13 trazas completas (JSON) están en `trazas_demo.jsonl`.
 
 | # | Mensaje | Reglas | Decisión | Decidió | Ruta final | Evidencia | Latencia (s) |
 |---|---|---|---|---|---|---|---|

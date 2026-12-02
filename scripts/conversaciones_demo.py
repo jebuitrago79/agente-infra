@@ -10,8 +10,9 @@ caso de decisión incorrecta y su corrección:
 Ninguna pregunta está en data/eval/ ni en el banco de ejemplos.
 
 Uso (desde la raíz):  python scripts/conversaciones_demo.py
-Salida:  traces/AAAA-MM-DD.jsonl (todas las trazas del agente)
+Salida:  data/eval/resultados/trazas_demo.jsonl (las 13 trazas completas, versionadas)
          data/eval/resultados/trazas_demo.md (resumen legible)
+         traces/AAAA-MM-DD.jsonl (registro diario del agente; no se versiona)
 """
 import sys as _sys
 if hasattr(_sys.stdout, "reconfigure"):  # consola de Windows (cp1252) no imprime → ✓ ≤
@@ -51,14 +52,15 @@ CONVERSACIONES = [
 def main():
     original = config.REGLAS_VERSION
     resumen = ["# Trazas de conversaciones de demostración", "",
-               "Generadas con `scripts/conversaciones_demo.py`. Las trazas completas están en `traces/`.", "",
+               "Generadas con `scripts/conversaciones_demo.py`. Las 13 trazas completas (JSON) están en `trazas_demo.jsonl`.", "",
                "| # | Mensaje | Reglas | Decisión | Decidió | Ruta final | Evidencia | Latencia (s) |",
                "|---|---|---|---|---|---|---|---|"]
-    detalle = []
+    detalle, completas = [], []
     try:
         for i, (msg, version, nota) in enumerate(CONVERSACIONES, 1):
             config.REGLAS_VERSION = version
             texto, traza = responder(msg, chat_id="demo")
+            completas.append(traza)
             d = traza["decision"]
             if "herramienta" in traza:
                 h = traza["herramienta"]
@@ -82,6 +84,8 @@ def main():
 
     salida = RAIZ / "data/eval/resultados"
     salida.mkdir(parents=True, exist_ok=True)
+    with open(salida / "trazas_demo.jsonl", "w", encoding="utf-8") as f:
+        f.writelines(json.dumps(t, ensure_ascii=False) + "\n" for t in completas)
     (salida / "trazas_demo.md").write_text("\n".join(resumen + ["", "## Respuestas", ""] + detalle),
                                            encoding="utf-8")
     print(f"\nResumen en {(salida / 'trazas_demo.md').relative_to(RAIZ)}")

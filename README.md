@@ -57,7 +57,7 @@ En cada mensaje, el agente **decide** cuál de esos caminos tomar con una lógic
 | 3 | Diagrama de arquitectura | [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) |
 | 4 | Corpus del RAG y lista de fuentes | [`data/corpus/`](data/corpus/), [`FUENTES.md`](data/corpus/FUENTES.md) |
 | 5 | Evaluación de 15–20 preguntas con respuesta y fuente, y tabla de recall@k | [`data/eval/evaluacion.csv`](data/eval/evaluacion.csv) (20), [`resultados/recall.md`](data/eval/resultados/recall.md) |
-| 6 | Trazas de ≥ 10 conversaciones, con una decisión incorrecta y su corrección | [`resultados/trazas_demo.md`](data/eval/resultados/trazas_demo.md) (13; casos 12 y 13) |
+| 6 | Trazas de ≥ 10 conversaciones, con una decisión incorrecta y su corrección | [`resultados/trazas_demo.md`](data/eval/resultados/trazas_demo.md) (resumen de las 13; casos 12 y 13) y [`trazas_demo.jsonl`](data/eval/resultados/trazas_demo.jsonl) (las 13 trazas completas en JSON) |
 | 7 | Criterio declarado y tabla de las 10 preguntas | [`CRITERIO.md`](data/eval/CRITERIO.md), [`resultados/comparacion.md`](data/eval/resultados/comparacion.md) |
 | 8 | *(Ruta 1, no aplica)* | — |
 | 9 | Banco ≥ 100 con su criterio de clasificación y comparación con y sin ejemplos | [`examples/banco.jsonl`](examples/banco.jsonl), [`app/agent/fewshot.py`](app/agent/fewshot.py), [`comparacion.md`](data/eval/resultados/comparacion.md) |
@@ -147,7 +147,7 @@ Cómo leerlo:
 
 ### Trazas (13 conversaciones)
 
-[`resultados/trazas_demo.md`](data/eval/resultados/trazas_demo.md) cubre las cuatro rutas, un error de entrada (`192.168.1.0/35`, que la herramienta rechaza y el agente explica) y la decisión incorrecta:
+[`resultados/trazas_demo.md`](data/eval/resultados/trazas_demo.md) (y las trazas completas en [`trazas_demo.jsonl`](data/eval/resultados/trazas_demo.jsonl)) cubre las cuatro rutas, un error de entrada (`192.168.1.0/35`, que la herramienta rechaza y el agente explica) y la decisión incorrecta:
 
 - **Caso 12 (reglas v1):** la regla clasifica como HERRAMIENTA una pregunta conceptual. En esta corrida, la segunda red de seguridad (el LLM dice que ninguna herramienta aplica) la corrigió a RAG en ejecución. En una corrida anterior no la atrapó y se ejecutó la calculadora: esa red depende del LLM y no basta.
 - **Caso 13 (reglas v2):** la regla corregida se abstiene y la pregunta va directo a RAG, con fuentes.
