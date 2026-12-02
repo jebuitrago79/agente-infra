@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
     U[Estudiante<br/>Telegram] -- mensaje --> TG[API de Telegram]
-    subgraph EC2["AWS EC2 t3.small · Docker Compose"]
+    subgraph EC2["AWS EC2 t3.medium · Docker Compose"]
         BOT[app/bot.py<br/>long polling]
         AG[app/agent/agente.py<br/>ciclo de decisión]
         CL[clasificador.py<br/>reglas + LLM]
@@ -14,8 +14,9 @@ flowchart LR
         RT[retriever.py<br/>recuperación con cuota]
         DB[(Chroma<br/>data/chroma)]
         TR[(traces/*.jsonl)]
+        OL[Ollama<br/>bge-m3 embeddings]
     end
-    GEM[Gemini API<br/>chat + gemini-embedding-001]
+    GEM[Gemini API<br/>chat]
 
     BOT -- consulta HTTPS saliente --> TG
     BOT --> AG
@@ -25,12 +26,12 @@ flowchart LR
     AG --> RT
     RT --> DB
     CL -. clasifica .-> GEM
-    RT -. embeddings .-> GEM
+    RT -- embeddings --> OL
     AG -. redacta .-> GEM
     AG --> TR
 ```
 
-**Cómo leerlo:** las flechas continuas son llamadas dentro del servidor; las punteadas, llamadas a la API de Gemini. Todo el tráfico hacia afuera sale de la EC2: el bot le pregunta a Telegram si hay mensajes nuevos (long polling), así que la EC2 no necesita puertos de entrada abiertos para el bot.
+**Cómo leerlo:** las flechas continuas son llamadas dentro del servidor; las punteadas, llamadas a la API de Gemini. Los embeddings se calculan dentro de la EC2, en el contenedor de Ollama. Todo el tráfico hacia afuera sale de la EC2: el bot le pregunta a Telegram si hay mensajes nuevos (long polling), así que la EC2 no necesita puertos de entrada abiertos para el bot.
 
 ## Componente por componente
 
@@ -55,8 +56,11 @@ La ingesta parte cada página de los PDF en fragmentos de 900 caracteres con un 
 **Chroma (`data/chroma`)**
 Base vectorial guardada en disco, dentro del mismo contenedor. Usa distancia coseno.
 
-**Gemini**
-Un solo proveedor para todo: el modelo de chat clasifica y redacta, y `gemini-embedding-001` genera los embeddings. Por eso no se necesita LiteLLM, que solo se justifica cuando se usan varios modelos.
+**Gemini (chat)**
+El modelo de chat (`gemini-3.5-flash-lite`) clasifica, elige la herramienta y redacta.
+
+**Ollama (embeddings)**
+`bge-m3`, local y multilingüe, genera los embeddings del corpus y de cada pregunta. Se eligió porque la capa gratuita de Gemini limita los embeddings a 1000 por día y el corpus tiene 5772 fragmentos (ver `APROVISIONAMIENTO.md`). Los dos exponen la API compatible con OpenAI, así que el mismo cliente `openai` habla con ambos y no hace falta LiteLLM.
 
 **Trazas (`traces/`)**
 Una línea JSON por consulta. Guarda la decisión y quién la tomó, los fragmentos o la herramienta usada, los ejemplos del banco, los tokens y la latencia.
@@ -84,11 +88,11 @@ flowchart TD
 | Decisión | Alternativa descartada | Por qué |
 |---|---|---|
 | Ruta 2 (few-shot dinámico) | Ruta 1 (fine-tuning con LoRA) | Plazo de 3 días y VPS sin GPU. El banco se puede reutilizar con otro modelo sin reentrenar |
-| Gemini por la API compatible con OpenAI | Varios proveedores con LiteLLM | Un solo proveedor cubre el chat y los embeddings, con capa gratuita. El cliente `openai` permite cambiar de proveedor solo editando el `.env` |
+| Gemini para el chat y Ollama (bge-m3) para los embeddings, ambos con la API compatible con OpenAI | Gemini para todo; LiteLLM como gateway | Los embeddings de Gemini gratis se limitan a 1000/día (el corpus necesita 5772). Ollama no tiene límite ni costo y es multilingüe. El cliente `openai` cambia de proveedor solo editando el `.env` |
 | Chroma en disco | pgvector, Qdrant | No requiere otro servicio. Es suficiente para miles de fragmentos y corre dentro del mismo contenedor |
 | Fragmentos de 900 caracteres con solape de 150, por página | Fragmentos que cruzan páginas | La cita de página siempre es exacta |
 | Recuperación con cuota (2 del curso y 2 externos) | Top-k global | Los PDF de AWS y NIST son unas 10 veces más largos que las diapositivas y las taparían. Se compara con el recall@k |
 | Reglas antes del LLM | Solo el LLM | Los casos obvios son gratis, instantáneos y deterministas, y se explican línea por línea |
 | Fuentes armadas por el código | Que el LLM escriba las fuentes | El LLM no puede inventar una página |
 | Telegram con long polling | Webhook | No requiere dominio, certificado ni puertos de entrada |
-| EC2 t3.small | t3.micro, Lightsail | 2 GB alcanzan para construir la imagen con Chroma; está en el plan gratuito con créditos |
+| EC2 t3.medium | t3.small, t3.micro | Ollama con bge-m3 (~1,5 GB) y el agente (~1 GB) no caben en 2 GB |
