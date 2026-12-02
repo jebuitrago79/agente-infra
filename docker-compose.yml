@@ -1,0 +1,13 @@
+services:
+  agente:
+    build: .
+    container_name: infrabot
+    env_file: .env
+    restart: unless-stopped        # se levanta solo si el VPS se reinicia o el bot falla
+    volumes:
+      - ./data:/app/data           # corpus, base vectorial y resultados persisten fuera del contenedor
+      - ./traces:/app/traces       # trazas de decisiones del agente
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }   # evita que los logs llenen el disco
