@@ -78,18 +78,21 @@ def agregar_fuentes(texto, fragmentos):
 
 
 # --- Ciclo principal ---------------------------------------------------------
-def responder(pregunta, chat_id=None, usar_banco=None, fragmentos=None, decision=None, guardar=True):
+def responder(pregunta, chat_id=None, usar_banco=None, fragmentos=None, decision=None, guardar=True,
+              modo_fewshot=None):
     """Responde una pregunta y devuelve (texto, traza).
 
     usar_banco: True/False para la comparación con y sin ejemplos.
     fragmentos: permite pasar los mismos fragmentos a ambas versiones.
     decision:   permite fijar la decisión (útil en pruebas y comparación).
+    modo_fewshot: "tipo" o "similitud" (por defecto, FEWSHOT_MODO del .env).
     """
     usar_banco = config.USAR_BANCO if usar_banco is None else usar_banco
+    modo_fewshot = modo_fewshot or config.FEWSHOT_MODO
     inicio = time.perf_counter()
     tokens = {}
     traza = {"fecha": datetime.now().isoformat(timespec="seconds"), "chat_id": chat_id,
-             "pregunta": pregunta, "usar_banco": usar_banco, "modo_fewshot": config.FEWSHOT_MODO}
+             "pregunta": pregunta, "usar_banco": usar_banco, "modo_fewshot": modo_fewshot}
 
     # 1. Decidir el camino
     decision = decision or clasificar(pregunta)
@@ -97,7 +100,7 @@ def responder(pregunta, chat_id=None, usar_banco=None, fragmentos=None, decision
 
     # 2a. Herramienta
     if decision.tipo == "HERRAMIENTA":
-        ejemplos = fewshot.seleccionar(pregunta, "HERRAMIENTA") if usar_banco else []
+        ejemplos = fewshot.seleccionar(pregunta, "HERRAMIENTA", modo_fewshot) if usar_banco else []
         llamada, crudo = elegir_herramienta(pregunta, ejemplos, tokens)
         if llamada is None:
             # Corrección: no hay una herramienta aplicable, se intenta con el corpus
@@ -124,7 +127,7 @@ def responder(pregunta, chat_id=None, usar_banco=None, fragmentos=None, decision
         if not fragmentos:
             texto = "No encontré información sobre eso en los documentos de la materia."
         else:
-            ejemplos = fewshot.seleccionar(pregunta, "RAG") if usar_banco else []
+            ejemplos = fewshot.seleccionar(pregunta, "RAG", modo_fewshot) if usar_banco else []
             contenido = (prompts.bloque_ejemplos(ejemplos)
                          + f"Pregunta: {pregunta}\nFragmentos:\n{como_contexto(fragmentos)}\nRespuesta:")
             texto, t = chat(_mensajes("RAG", contenido))
@@ -135,7 +138,7 @@ def responder(pregunta, chat_id=None, usar_banco=None, fragmentos=None, decision
 
     # 2c. Directa o fuera de alcance
     if decision.tipo in ("DIRECTA", "FUERA_DE_ALCANCE"):
-        ejemplos = fewshot.seleccionar(pregunta, decision.tipo) if usar_banco else []
+        ejemplos = fewshot.seleccionar(pregunta, decision.tipo, modo_fewshot) if usar_banco else []
         contenido = prompts.bloque_ejemplos(ejemplos) + f"Mensaje: {pregunta}\nRespuesta:"
         texto, t = chat(_mensajes(decision.tipo, contenido))
         _sumar(tokens, t)

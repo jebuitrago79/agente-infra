@@ -78,7 +78,8 @@ def por_similitud(pregunta, n=config.FEWSHOT_N):
     return [e for e, _ in pares[:n]]
 
 
-def seleccionar(pregunta, tipo, modo=config.FEWSHOT_MODO, n=config.FEWSHOT_N):
+def seleccionar(pregunta, tipo, modo=None, n=config.FEWSHOT_N):
+    modo = modo or config.FEWSHOT_MODO  # se lee en cada llamada, no al importar el módulo
     if modo == "similitud":
         return por_similitud(pregunta, n)
     return por_tipo(pregunta, tipo, n)

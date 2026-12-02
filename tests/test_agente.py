@@ -119,6 +119,16 @@ def test_correccion_herramienta_a_rag(monkeypatch):
     assert traza["correccion"]["a"] == "RAG" and traza["tipo_final"] == "RAG"
 
 
+def test_modo_fewshot_por_llamada(monkeypatch):
+    modos = []
+    monkeypatch.setattr(agente.fewshot, "seleccionar", lambda q, t, modo=None, n=3: (modos.append(modo), [])[1])
+    monkeypatch.setattr(agente, "chat", lambda *a, **k: ("Ok [1].", {}))
+    d = clasificador.Decision("RAG", "llm", "")
+    _, t1 = agente.responder("x", fragmentos=FRAGS, decision=d, guardar=False, modo_fewshot="similitud")
+    _, t2 = agente.responder("x", fragmentos=FRAGS, decision=d, guardar=False, modo_fewshot="tipo")
+    assert modos == ["similitud", "tipo"] and t1["modo_fewshot"] == "similitud"
+
+
 def test_sin_banco_no_envia_ejemplos(monkeypatch):
     enviados = []
     monkeypatch.setattr(agente, "chat", lambda m, **k: (enviados.append(m), ("Ok [1].", {}))[1])
