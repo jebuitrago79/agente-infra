@@ -28,7 +28,14 @@ def falla(msg, ayuda):
 
 
 print("1. Archivo .env")
-if not (RAIZ / ".env").exists():
+import os  # noqa: E402
+
+if (RAIZ / ".env").exists():
+    ok(".env encontrado")
+elif os.getenv("LLM_API_KEY"):
+    # En Docker el .env no entra en la imagen: compose pasa sus valores con env_file
+    ok("variables recibidas del entorno (env_file de Docker Compose)")
+else:
     falla(".env no existe", "Copia .env.example como .env y llena los valores.")
 from app import config  # noqa: E402
 
