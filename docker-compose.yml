@@ -1,8 +1,25 @@
 services:
+  # Embeddings locales (bge-m3). Sin puertos publicados: solo lo alcanza el agente por la red interna.
+  ollama:
+    image: ollama/ollama
+    container_name: ollama
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama       # el modelo descargado persiste entre reinicios
+    mem_limit: 2g
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
   agente:
     build: .
     container_name: infrabot
     env_file: .env
+    environment:                   # prevalecen sobre .env: dentro de compose Ollama se llama "ollama"
+      EMBED_BASE_URL: http://ollama:11434/v1/
+      EMBED_API_KEY: ollama
+      EMBED_MODEL: bge-m3          # debe ser el mismo modelo con el que se indexó data/chroma
+    depends_on: [ollama]
     restart: unless-stopped        # se levanta solo si el VPS se reinicia o el bot falla
     volumes:
       - ./data:/app/data           # corpus, base vectorial y resultados persisten fuera del contenedor
@@ -11,3 +28,6 @@ services:
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }   # evita que los logs llenen el disco
+
+volumes:
+  ollama:

@@ -111,7 +111,7 @@ La `t3.small` (2 GB) que proponía la guía ya no alcanza. **Se usa una `t3.medi
 
 ### Servicio de Ollama en `docker-compose.yml`
 
-> Se aplica al archivo del repositorio y a `DESPLIEGUE_AWS.md` en la Parte D, antes de desplegar.
+> Ya aplicado en `docker-compose.yml`. Los pasos completos están en `DESPLIEGUE_AWS.md`.
 
 ```yaml
 services:
