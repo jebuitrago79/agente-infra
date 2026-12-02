@@ -61,7 +61,7 @@ git push -u origin main
 |---|---|
 | Name | `infrabot` |
 | AMI | **Ubuntu Server 24.04 LTS** (64-bit x86) |
-| Instance type | **t3.medium** (2 vCPU, 4 GB). Ollama con bge-m3 necesita ~1,5 GB y el agente ~1 GB, así que la t3.small (2 GB) se queda corta |
+| Instance type | **t3.medium** (2 vCPU, 4 GB). Ollama con bge-m3 necesita ~1,5 GB y el agente ~1 GB, así que la t3.small (2 GB) se queda corta. En cuentas con **plan gratuito** (que no permiten t3.medium) usa **c7i-flex.large** (2 vCPU, 4 GB) o **m7i-flex.large** (2 vCPU, 8 GB), ambos *Free tier eligible* |
 | Key pair | **Create new key pair** → nombre `infrabot`, tipo RSA, formato `.pem`. Se descarga solo: **guárdalo fuera del proyecto** (por ejemplo en `C:\Users\Usuario\.ssh\`) y no lo subas nunca |
 | Network settings | VPC por defecto · Auto-assign public IP: **Enable** |
 | Security group | Create security group `sg-infrabot` · solo **SSH, puerto 22, Source: My IP** · nada más |
@@ -202,5 +202,6 @@ docker compose exec agente python scripts/comparar.py
 ## Costos
 
 - Una **t3.medium** en us-east-1 cuesta ~USD 0,04 por hora (~USD 1 por día), más ~USD 0,005 por hora de la IP pública y el disco de 30 GiB. Se descuenta de tus créditos de AWS.
+- c7i-flex.large y m7i-flex.large cuestan ~USD 0,09 por hora (~USD 2 por día). Con el plan gratuito se descuentan de los créditos, sin cargo a la tarjeta.
 - Si no la vas a usar durante varios días antes de la sustentación, puedes hacer **Stop** y luego **Start**. Ten en cuenta que **la IP pública cambia** al volver a encenderla; el bot sigue funcionando igual porque no depende de la IP.
 - Después de la sustentación: EC2 → Instance state → **Terminate**. *Stop* sigue cobrando el disco.
