@@ -293,7 +293,9 @@ def r_error(error, ayuda):
 
 HERRAMIENTA = [
     # (tema, palabras, pregunta, herramienta, argumentos)
-    ("sla", ["sla", "caida", "mes"], "¿Cuánto tiempo puede estar caído al mes un servicio con SLA de 99,8 %?", "caida_permitida", {"disponibilidad_pct": 99.8}),
+    # H01 y H10 se reescribieron el 2026-12-01: con embeddings bge-m3 eran demasiado parecidas a C06
+    # (caída MENSUAL de un SLA). Ahora piden otro periodo y otra unidad.
+    ("sla", ["sla", "semana", "horas"], "Un servicio crítico tiene SLA de 99,8 %. Exprésame en horas cuánto podría fallar en una semana.", "caida_permitida", {"disponibilidad_pct": 99.8}),
     ("sla", ["sla", "anual", "horas"], "Mi proveedor promete 99 % de uptime: ¿qué tanto downtime anual, en horas, le estoy aceptando?", "caida_permitida", {"disponibilidad_pct": 99.0}),
     ("sla", ["cinco nueves", "99,999", "minutos"], "Para un objetivo de cinco nueves (99,999 %), ¿qué margen de minutos de inactividad queda en todo un año?", "caida_permitida", {"disponibilidad_pct": 99.999}),
     ("sla", ["sla", "semana"], "Un contrato dice 99,6 % de uptime. ¿Cuánto downtime semanal permite?", "caida_permitida", {"disponibilidad_pct": 99.6}),
@@ -302,7 +304,7 @@ HERRAMIENTA = [
     ("sla", ["sla", "caida"], "Calcula el tiempo de inactividad permitido para un SLA de 99,98 %.", "caida_permitida", {"disponibilidad_pct": 99.98}),
     ("sla", ["sla", "anual"], "Con un SLA de 97 %, ¿cuántos días al año podría estar abajo el sistema?", "caida_permitida", {"disponibilidad_pct": 97.0}),
     ("sla", ["sla", "caida"], "¿Qué downtime anual corresponde a 99,995 % de disponibilidad?", "caida_permitida", {"disponibilidad_pct": 99.995}),
-    ("sla", ["sla", "mes"], "Si el SLA es de 99,2 %, ¿cuánta caída mensual se tolera?", "caida_permitida", {"disponibilidad_pct": 99.2}),
+    ("sla", ["sla", "minutos", "dia"], "Para un objetivo de 99,2 %, ¿de cuántos minutos de inactividad por día dispone el equipo de operaciones?", "caida_permitida", {"disponibilidad_pct": 99.2}),
     ("disponibilidad", ["minutos caido", "disponibilidad real", "mes"], "Este mes la base de datos estuvo caída 90 minutos. ¿Qué disponibilidad tuvo?", "disponibilidad_desde_caida", {"minutos_caida": 90, "periodo": "mes"}),
     ("disponibilidad", ["caido", "año", "disponibilidad"], "Si el portal estuvo caído 20 horas en el año, ¿cuál fue su disponibilidad?", "disponibilidad_desde_caida", {"minutos_caida": 1200, "periodo": "año"}),
     ("disponibilidad", ["semana", "caido", "cumple"], "Tuvimos 15 minutos de caída esta semana. ¿Qué porcentaje de disponibilidad es?", "disponibilidad_desde_caida", {"minutos_caida": 15, "periodo": "semana"}),
