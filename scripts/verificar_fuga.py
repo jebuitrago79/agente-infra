@@ -11,6 +11,10 @@ Opcional:  --embeddings  agrega similitud semántica con Gemini (>= 0.85).
 Uso:  python scripts/verificar_fuga.py [--embeddings]
 Termina con código 1 si encuentra alguna fuga, para usarlo antes de cada commit.
 """
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):  # consola de Windows (cp1252) no imprime → ✓ ≤
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 import csv
 import difflib
 import json

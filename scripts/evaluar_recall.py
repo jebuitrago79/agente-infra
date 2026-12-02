@@ -7,6 +7,10 @@ Acierto: al menos un fragmento recuperado coincide en documento y página
 Uso (desde la raíz):  python scripts/evaluar_recall.py
 Salida:  data/eval/resultados/recall.md  y  recall_detalle.csv
 """
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):  # consola de Windows (cp1252) no imprime → ✓ ≤
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 import csv
 import sys
 from pathlib import Path

@@ -9,6 +9,10 @@ Criterio declarado antes de medir: data/eval/CRITERIO.md
 Uso (desde la raíz):  python scripts/comparar.py
 Salida:  data/eval/resultados/comparacion.md  y  comparacion_respuestas.jsonl
 """
+import sys as _sys
+if hasattr(_sys.stdout, "reconfigure"):  # consola de Windows (cp1252) no imprime → ✓ ≤
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 import csv
 import json
 import sys
